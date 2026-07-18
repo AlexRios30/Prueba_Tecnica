@@ -1,58 +1,101 @@
 function BookList({ books, onEdit, onDelete }) {
-    return (
-        <table className="table table-striped table-hover">
-            <thead>
-                <tr>
-                    <th>Título</th>
-                    <th>Autor</th>
-                    <th>Género</th>
-                    <th>Año</th>
-                    <th>Estado</th>
-                    <th>⭐</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
+  const getStatusBadge = (status) => {
+    switch (status) {
+      case "Pendiente":
+        return <span className="badge bg-secondary">{status}</span>;
 
-            <tbody>
+      case "Leyendo":
+        return <span className="badge bg-warning text-dark">{status}</span>;
 
-                {books.map(book => (
+      case "Terminado":
+        return <span className="badge bg-success">{status}</span>;
 
-                    <tr key={book.id}>
+      default:
+        return <span className="badge bg-light text-dark">{status}</span>;
+    }
+  };
 
-                        <td>{book.title}</td>
-                        <td>{book.author}</td>
-                        <td>{book.genre}</td>
-                        <td>{book.publication_year}</td>
-                        <td>{book.status}</td>
-                        <td>{book.rating ?? "-"}</td>
-                        <td>
+  return (
+    <div className="table-responsive">
+      <table className="table table-striped table-hover align-middle">
 
-                            <button
-                                className="btn btn-warning btn-sm me-2"
-                                onClick={() => onEdit(book)}
-                            >
-                                Editar
-                            </button>
+        <thead className="table-dark">
+          <tr>
+            <th>Título</th>
+            <th>Autor</th>
+            <th>Género</th>
+            <th>Año</th>
+            <th>Estado</th>
+            <th>⭐ Rating</th>
+            <th width="180">Acciones</th>
+          </tr>
+        </thead>
 
-                            {" "}
+        <tbody>
 
-                            <button
-                                className="btn btn-danger btn-sm"
-                                onClick={() => onDelete(book.id)}
-                            >
-                                Eliminar
-                            </button>
+          {books.length === 0 ? (
 
-                        </td>
+            <tr>
+              <td colSpan="7" className="text-center py-5">
+                No se encontraron libros.
+              </td>
+            </tr>
 
-                    </tr>
+          ) : (
 
-                ))}
+            books.map((book) => (
 
-            </tbody>
+              <tr key={book.id}>
 
-        </table>
-    );
+                <td className="fw-semibold">{book.title}</td>
+
+                <td>{book.author}</td>
+
+                <td>{book.genre}</td>
+
+                <td>{book.publication_year}</td>
+
+                <td>{getStatusBadge(book.status)}</td>
+
+                <td>
+                  {book.rating ? (
+                    <>
+                      ⭐ {book.rating}/5
+                    </>
+                  ) : (
+                    "-"
+                  )}
+                </td>
+
+                <td>
+
+                  <button
+                    className="btn btn-warning btn-sm me-2"
+                    onClick={() => onEdit(book)}
+                  >
+                    ✏️ Editar
+                  </button>
+
+                  <button
+                    className="btn btn-danger btn-sm"
+                    onClick={() => onDelete(book.id)}
+                  >
+                    🗑 Eliminar
+                  </button>
+
+                </td>
+
+              </tr>
+
+            ))
+
+          )}
+
+        </tbody>
+
+      </table>
+    </div>
+  );
 }
 
 export default BookList;

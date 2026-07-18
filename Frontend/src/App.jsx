@@ -8,7 +8,8 @@ function App() {
   const [books, setBooks] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [editingBook, setEditingBook] = useState(null);
-
+  const [sort, setSort] = useState("created_at");
+  const [direction, setDirection] = useState("desc");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
 
@@ -22,7 +23,7 @@ function App() {
 
   useEffect(() => {
     loadBooks();
-  }, [search, statusFilter]);
+  }, [search, statusFilter, sort, direction]);
 
   useEffect(() => {
     loadStats();
@@ -32,8 +33,10 @@ function App() {
     try {
       const response = await api.get("/books", {
         params: {
-          search,
+          search,  
           status: statusFilter,
+          sort,
+          direction,
         },
       });
 
@@ -108,48 +111,47 @@ function App() {
 
       <hr />
 
-      <div className="row mb-4">
+      <div className="row align-items-end mb-4">
 
-        <div className="col-md-8">
-          <input
-            type="text"
-            className="form-control"
-            placeholder="🔍 Buscar por título o autor..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
+  <div className="col-md-6">
+    <label className="form-label">Buscar</label>
+    <input
+      type="text"
+      className="form-control"
+      placeholder="🔍 Título o autor..."
+      value={search}
+      onChange={(e) => setSearch(e.target.value)}
+    />
+  </div>
 
-        <div className="col-md-4">
-          <select
-            className="form-select"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          >
-            <option value="">Todos los estados</option>
-            <option value="Pendiente">Pendiente</option>
-            <option value="Leyendo">Leyendo</option>
-            <option value="Terminado">Terminado</option>
-          </select>
-        </div>
+  <div className="col-md-3">
+    <label className="form-label">Estado</label>
+    <select
+      className="form-select"
+      value={statusFilter}
+      onChange={(e) => setStatusFilter(e.target.value)}
+    >
+      <option value="">Todos</option>
+      <option value="Pendiente">Pendiente</option>
+      <option value="Leyendo">Leyendo</option>
+      <option value="Terminado">Terminado</option>
+    </select>
+  </div>
 
-      </div>
+  <div className="col-md-3 d-grid">
+    <button
+      className="btn btn-primary"
+      onClick={() => {
+        setEditingBook(null);
+        setShowModal(true);
+      }}
+    >
+      + Agregar Libro
+    </button>
+  </div>
 
-      <div className="d-flex justify-content-between align-items-center mb-3">
-
-        <h2>Listado de Libros</h2>
-
-        <button
-          className="btn btn-primary"
-          onClick={() => {
-            setEditingBook(null);
-            setShowModal(true);
-          }}
-        >
-          + Agregar Libro
-        </button>
-
-      </div>
+</div>
+<h2 className="mb-3">Listado de Libros</h2>
 
       <BookList
         books={books}
