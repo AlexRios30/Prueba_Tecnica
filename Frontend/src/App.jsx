@@ -8,10 +8,11 @@ function App() {
   const [books, setBooks] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [editingBook, setEditingBook] = useState(null);
-  const [sort, setSort] = useState("created_at");
-  const [direction, setDirection] = useState("desc");
+
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [sort, setSort] = useState("created_at");
+  const [direction, setDirection] = useState("desc");
 
   const [stats, setStats] = useState({
     total_books: 0,
@@ -33,7 +34,7 @@ function App() {
     try {
       const response = await api.get("/books", {
         params: {
-          search,  
+          search,
           status: statusFilter,
           sort,
           direction,
@@ -111,47 +112,83 @@ function App() {
 
       <hr />
 
+      {/* Filtros */}
       <div className="row align-items-end mb-4">
 
-  <div className="col-md-6">
-    <label className="form-label">Buscar</label>
-    <input
-      type="text"
-      className="form-control"
-      placeholder="🔍 Título o autor..."
-      value={search}
-      onChange={(e) => setSearch(e.target.value)}
-    />
-  </div>
+        {/* Buscar */}
+        <div className="col-md-3">
+          <label className="form-label">Buscar</label>
+          <input
+            type="text"
+            className="form-control"
+            placeholder="🔍 Título o autor..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
 
-  <div className="col-md-3">
-    <label className="form-label">Estado</label>
-    <select
-      className="form-select"
-      value={statusFilter}
-      onChange={(e) => setStatusFilter(e.target.value)}
-    >
-      <option value="">Todos</option>
-      <option value="Pendiente">Pendiente</option>
-      <option value="Leyendo">Leyendo</option>
-      <option value="Terminado">Terminado</option>
-    </select>
-  </div>
+        {/* Estado */}
+        <div className="col-md-2">
+          <label className="form-label">Estado</label>
 
-  <div className="col-md-3 d-grid">
-    <button
-      className="btn btn-primary"
-      onClick={() => {
-        setEditingBook(null);
-        setShowModal(true);
-      }}
-    >
-      + Agregar Libro
-    </button>
-  </div>
+          <select
+            className="form-select"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <option value="">Todos</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="Leyendo">Leyendo</option>
+            <option value="Terminado">Terminado</option>
+          </select>
+        </div>
 
-</div>
-<h2 className="mb-3">Listado de Libros</h2>
+        {/* Orden */}
+        <div className="col-md-2">
+          <label className="form-label">Ordenar por</label>
+
+          <select
+            className="form-select"
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+          >
+            <option value="created_at">Fecha</option>
+            <option value="title">Título</option>
+            <option value="publication_year">Año</option>
+            <option value="rating">Rating</option>
+          </select>
+        </div>
+
+        {/* Dirección */}
+        <div className="col-md-2">
+          <label className="form-label">Dirección</label>
+
+          <select
+            className="form-select"
+            value={direction}
+            onChange={(e) => setDirection(e.target.value)}
+          >
+            <option value="desc">Descendente</option>
+            <option value="asc">Ascendente</option>
+          </select>
+        </div>
+
+        {/* Botón */}
+        <div className="col-md-3 d-grid">
+          <button
+            className="btn btn-primary"
+            onClick={() => {
+              setEditingBook(null);
+              setShowModal(true);
+            }}
+          >
+            + Agregar Libro
+          </button>
+        </div>
+
+      </div>
+
+      <h2 className="mb-3">Listado de Libros</h2>
 
       <BookList
         books={books}
