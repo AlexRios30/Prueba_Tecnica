@@ -1,0 +1,122 @@
+import { useEffect, useState } from "react";
+import api from "./services/api";
+import StatsCards from "./components/StatsCards";
+import BookList from "./components/BookList";
+import BookForm from "./components/BookForm";
+
+function App() {
+  const [books, setBooks] = useState([]);
+  const [showModal, setShowModal] = useState(false);
+  const [editingBook, setEditingBook] = useState(null);
+
+  const [stats, setStats] = useState({
+    total_books: 0,
+    pending_books: 0,
+    reading_books: 0,
+    finished_books: 0,
+    average_rating: 0,
+  });
+
+  useEffect(() => {
+    loadBooks();
+    loadStats();
+  }, []);
+
+  const loadBooks = async () => {
+    try {
+      const response = await api.get("/books");
+      setBooks(response.data.data);
+    } catch (error) {
+      console.error("Error cargando libros:", error);
+    }
+  };
+
+  const loadStats = async () => {
+    try {
+      const response = await api.get("/stats");
+      setStats(response.data);
+    } catch (error) {
+      console.error("Error cargando estadísticas:", error);
+    }
+  };
+
+  const handleEdit = (book) => {
+    setEditingBook(book);
+    setShowModal(true);
+  };
+
+  const handleDelete = (id) => {
+    console.log("Eliminar:", id);
+  };
+
+  const handleSave = async (bookData) => {
+    try {
+      if (editingBook) {
+        await api.put(`/books/${editingBook.id}`, bookData);
+      } else {
+        await api.post("/books", bookData);
+      }
+
+      setShowModal(false);
+      setEditingBook(null);
+
+      loadBooks();
+      loadStats();
+
+    } catch (error) {
+      console.error(error);
+      alert("Error al guardar el libro");
+    }
+  };
+
+  return (
+    <div
+      style={{
+        maxWidth: "1200px",
+        margin: "40px auto",
+        padding: "20px",
+      }}
+    >
+      <h1 style={{ textAlign: "center", marginBottom: "30px" }}>
+        📚 Book Tracker
+      </h1>
+
+      <StatsCards stats={stats} />
+
+      <hr />
+
+      <div className="d-flex justify-content-between align-items-center mb-3">
+        <h2>Listado de Libros</h2>
+
+        <button
+          className="btn btn-primary"
+          onClick={() => {
+            setEditingBook(null);
+            setShowModal(true);
+          }}
+        >
+          + Agregar Libro
+        </button>
+      </div>
+
+      <BookList
+        books={books}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+      />
+
+      <BookForm
+        show={showModal}
+        onClose={() => {
+          setShowModal(false);
+          setEditingBook(null);
+        }}
+        onSave={handleSave}
+        editingBook={editingBook}
+      />
+
+    </div>
+  );
+}
+
+export default App;
