@@ -1,0 +1,28 @@
+# Dependencias
+**/vendor/
+**/node_modules/
+
+# Variables de entorno
+**/.env
+
+# Logs
+**/*.log
+
+# Cache
+**/.phpunit.result.cache
+
+# Laravel
+**/storage/logs/
+**/storage/framework/cache/
+**/storage/framework/sessions/
+**/storage/framework/views/
+
+# Frontend
+**/dist/
+
+# VS Code
+.vscode/
+
+# Sistema
+.DS_Store
+Thumbs.db
