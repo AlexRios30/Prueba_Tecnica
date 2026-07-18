@@ -6,13 +6,19 @@ import BookForm from "./components/BookForm";
 
 function App() {
   const [books, setBooks] = useState([]);
+
   const [showModal, setShowModal] = useState(false);
   const [editingBook, setEditingBook] = useState(null);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+
   const [sort, setSort] = useState("created_at");
   const [direction, setDirection] = useState("desc");
+
+  // NUEVO
+  const [currentPage, setCurrentPage] = useState(1);
+  const [lastPage, setLastPage] = useState(1);
 
   const [stats, setStats] = useState({
     total_books: 0,
@@ -24,16 +30,22 @@ function App() {
 
   useEffect(() => {
     loadBooks();
-  }, [search, statusFilter, sort, direction]);
+  }, [search, statusFilter, sort, direction, currentPage]);
 
   useEffect(() => {
     loadStats();
   }, []);
 
+  // Cuando cambie un filtro volver a la primera página
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, statusFilter, sort, direction]);
+
   const loadBooks = async () => {
     try {
       const response = await api.get("/books", {
         params: {
+          page: currentPage,
           search,
           status: statusFilter,
           sort,
@@ -42,8 +54,11 @@ function App() {
       });
 
       setBooks(response.data.data);
+
+      setCurrentPage(response.data.current_page);
+      setLastPage(response.data.last_page);
     } catch (error) {
-      console.error("Error cargando libros:", error);
+      console.error(error);
     }
   };
 
@@ -52,7 +67,7 @@ function App() {
       const response = await api.get("/stats");
       setStats(response.data);
     } catch (error) {
-      console.error("Error cargando estadísticas:", error);
+      console.error(error);
     }
   };
 
@@ -62,11 +77,7 @@ function App() {
   };
 
   const handleDelete = async (id) => {
-    const confirmDelete = window.confirm(
-      "¿Estás seguro de eliminar este libro?"
-    );
-
-    if (!confirmDelete) return;
+    if (!window.confirm("¿Eliminar este libro?")) return;
 
     try {
       await api.delete(`/books/${id}`);
@@ -75,7 +86,7 @@ function App() {
       loadStats();
     } catch (error) {
       console.error(error);
-      alert("No se pudo eliminar el libro.");
+      alert("No se pudo eliminar.");
     }
   };
 
@@ -94,7 +105,7 @@ function App() {
       loadStats();
     } catch (error) {
       console.error(error);
-      alert("Error al guardar el libro");
+      alert("Error guardando el libro.");
     }
   };
 
@@ -112,22 +123,19 @@ function App() {
 
       <hr />
 
-      {/* Filtros */}
-      <div className="row align-items-end mb-4">
-
-        {/* Buscar */}
-        <div className="col-md-3">
+      <div className="row g-3 align-items-end mb-4">
+        <div className="col-md-4">
           <label className="form-label">Buscar</label>
+
           <input
             type="text"
             className="form-control"
-            placeholder="🔍 Título o autor..."
+            placeholder="Título o autor..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
 
-        {/* Estado */}
         <div className="col-md-2">
           <label className="form-label">Estado</label>
 
@@ -143,7 +151,6 @@ function App() {
           </select>
         </div>
 
-        {/* Orden */}
         <div className="col-md-2">
           <label className="form-label">Ordenar por</label>
 
@@ -159,7 +166,6 @@ function App() {
           </select>
         </div>
 
-        {/* Dirección */}
         <div className="col-md-2">
           <label className="form-label">Dirección</label>
 
@@ -168,13 +174,12 @@ function App() {
             value={direction}
             onChange={(e) => setDirection(e.target.value)}
           >
-            <option value="desc">Descendente</option>
             <option value="asc">Ascendente</option>
+            <option value="desc">Descendente</option>
           </select>
         </div>
 
-        {/* Botón */}
-        <div className="col-md-3 d-grid">
+        <div className="col-md-2 d-grid">
           <button
             className="btn btn-primary"
             onClick={() => {
@@ -185,7 +190,6 @@ function App() {
             + Agregar Libro
           </button>
         </div>
-
       </div>
 
       <h2 className="mb-3">Listado de Libros</h2>
@@ -195,6 +199,30 @@ function App() {
         onEdit={handleEdit}
         onDelete={handleDelete}
       />
+
+      {/* PAGINACIÓN */}
+
+      <div className="d-flex justify-content-center gap-2 mt-4">
+        <button
+          className="btn btn-outline-primary"
+          disabled={currentPage === 1}
+          onClick={() => setCurrentPage(currentPage - 1)}
+        >
+          ← Anterior
+        </button>
+
+        <button className="btn btn-secondary" disabled>
+          Página {currentPage} de {lastPage}
+        </button>
+
+        <button
+          className="btn btn-outline-primary"
+          disabled={currentPage === lastPage}
+          onClick={() => setCurrentPage(currentPage + 1)}
+        >
+          Siguiente →
+        </button>
+      </div>
 
       <BookForm
         show={showModal}
