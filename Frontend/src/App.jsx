@@ -9,6 +9,9 @@ function App() {
   const [showModal, setShowModal] = useState(false);
   const [editingBook, setEditingBook] = useState(null);
 
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+
   const [stats, setStats] = useState({
     total_books: 0,
     pending_books: 0,
@@ -19,12 +22,21 @@ function App() {
 
   useEffect(() => {
     loadBooks();
+  }, [search, statusFilter]);
+
+  useEffect(() => {
     loadStats();
   }, []);
 
   const loadBooks = async () => {
     try {
-      const response = await api.get("/books");
+      const response = await api.get("/books", {
+        params: {
+          search,
+          status: statusFilter,
+        },
+      });
+
       setBooks(response.data.data);
     } catch (error) {
       console.error("Error cargando libros:", error);
@@ -76,7 +88,6 @@ function App() {
 
       loadBooks();
       loadStats();
-
     } catch (error) {
       console.error(error);
       alert("Error al guardar el libro");
@@ -91,15 +102,41 @@ function App() {
         padding: "20px",
       }}
     >
-      <h1 style={{ textAlign: "center", marginBottom: "30px" }}>
-        📚 Book Tracker
-      </h1>
+      <h1 className="text-center mb-4">📚 Book Tracker</h1>
 
       <StatsCards stats={stats} />
 
       <hr />
 
+      <div className="row mb-4">
+
+        <div className="col-md-8">
+          <input
+            type="text"
+            className="form-control"
+            placeholder="🔍 Buscar por título o autor..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+
+        <div className="col-md-4">
+          <select
+            className="form-select"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <option value="">Todos los estados</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="Leyendo">Leyendo</option>
+            <option value="Terminado">Terminado</option>
+          </select>
+        </div>
+
+      </div>
+
       <div className="d-flex justify-content-between align-items-center mb-3">
+
         <h2>Listado de Libros</h2>
 
         <button
@@ -111,6 +148,7 @@ function App() {
         >
           + Agregar Libro
         </button>
+
       </div>
 
       <BookList
@@ -128,7 +166,6 @@ function App() {
         onSave={handleSave}
         editingBook={editingBook}
       />
-
     </div>
   );
 }
