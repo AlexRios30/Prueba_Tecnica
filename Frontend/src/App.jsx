@@ -227,17 +227,17 @@ const handleSave = async (bookData) => {
           </select>
         </div>
 
-        <div className="d-grid gap-2">
+  <div className="d-grid gap-2">
 
-          <button
-            className="btn btn-primary"
-            onClick={() => {
-              setEditingBook(null);
-              setShowModal(true);
-            }}
-        >
-              + Agregar Libro
-          </button>
+    <button
+      className="btn btn-primary"
+      onClick={() => {
+        setEditingBook(null);
+        setShowModal(true);
+      }}
+    >
+      + Agregar Libro
+    </button>
 
     <ExportButtons books={books} />
 

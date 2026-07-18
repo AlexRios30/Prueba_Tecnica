@@ -1,46 +1,35 @@
-import * as XLSX from "xlsx";
-import { saveAs } from "file-saver";
+import api from "../services/api";
 
-function ExportButtons({ books }) {
+function ExportButtons() {
 
-    const exportExcel = () => {
+    const exportCSV = async () => {
 
-        const data = books.map(book => ({
-            Título: book.title,
-            Autor: book.author,
-            Género: book.genre,
-            Año: book.publication_year,
-            Estado: book.status,
-            Rating: book.rating ?? "-"
-        }));
-
-        const worksheet = XLSX.utils.json_to_sheet(data);
-
-        const workbook = XLSX.utils.book_new();
-
-        XLSX.utils.book_append_sheet(workbook, worksheet, "Libros");
-
-        const excelBuffer = XLSX.write(workbook, {
-            bookType: "xlsx",
-            type: "array",
+        const response = await api.get("/books/export", {
+            responseType: "blob",
         });
 
-        const file = new Blob(
-            [excelBuffer],
-            {
-                type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            }
+        const url = window.URL.createObjectURL(
+            new Blob([response.data])
         );
 
-        saveAs(file, "BookTracker.xlsx");
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "books.csv";
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
     };
 
     return (
         <button
             className="btn btn-success"
-            onClick={exportExcel}
+            onClick={exportCSV}
         >
-            📊 Exportar Excel
+            📄 Exportar CSV
         </button>
     );
 }

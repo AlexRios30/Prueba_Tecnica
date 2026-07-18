@@ -13,6 +13,8 @@
     "axios": "^1.18.1",
     "bootstrap": "^5.3.8",
     "file-saver": "^2.0.5",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.8",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "sweetalert2": "^11.26.25",
