@@ -3,6 +3,7 @@ import api from "./services/api";
 import StatsCards from "./components/StatsCards";
 import BookList from "./components/BookList";
 import BookForm from "./components/BookForm";
+import Swal from "sweetalert2";
 
 function App() {
   const [books, setBooks] = useState([]);
@@ -76,38 +77,84 @@ function App() {
     setShowModal(true);
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("¿Eliminar este libro?")) return;
+const handleDelete = async (id) => {
+  const result = await Swal.fire({
+    title: "¿Eliminar libro?",
+    text: "Esta acción no se puede deshacer.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Sí, eliminar",
+    cancelButtonText: "Cancelar",
+    confirmButtonColor: "#dc3545",
+  });
 
-    try {
-      await api.delete(`/books/${id}`);
+  if (!result.isConfirmed) return;
 
-      loadBooks();
-      loadStats();
-    } catch (error) {
-      console.error(error);
-      alert("No se pudo eliminar.");
+  try {
+    await api.delete(`/books/${id}`);
+
+    await Swal.fire({
+      icon: "success",
+      title: "Libro eliminado",
+      text: "El libro fue eliminado correctamente.",
+      timer: 1800,
+      showConfirmButton: false,
+    });
+
+    loadBooks();
+    loadStats();
+
+  } catch (error) {
+    Swal.fire({
+      icon: "error",
+      title: "Error",
+      text: "No se pudo eliminar el libro.",
+    });
+  }
+};
+
+const handleSave = async (bookData) => {
+  try {
+
+    if (editingBook) {
+      await api.put(`/books/${editingBook.id}`, bookData);
+
+      Swal.fire({
+        icon: "success",
+        title: "Libro actualizado",
+        timer: 1700,
+        showConfirmButton: false,
+      });
+
+    } else {
+
+      await api.post("/books", bookData);
+
+      Swal.fire({
+        icon: "success",
+        title: "Libro agregado",
+        timer: 1700,
+        showConfirmButton: false,
+      });
+
     }
-  };
 
-  const handleSave = async (bookData) => {
-    try {
-      if (editingBook) {
-        await api.put(`/books/${editingBook.id}`, bookData);
-      } else {
-        await api.post("/books", bookData);
-      }
+    setShowModal(false);
+    setEditingBook(null);
 
-      setShowModal(false);
-      setEditingBook(null);
+    loadBooks();
+    loadStats();
 
-      loadBooks();
-      loadStats();
-    } catch (error) {
-      console.error(error);
-      alert("Error guardando el libro.");
-    }
-  };
+  } catch (error) {
+
+    Swal.fire({
+      icon: "error",
+      title: "Error",
+      text: "No fue posible guardar el libro.",
+    });
+
+  }
+};
 
   return (
     <div
