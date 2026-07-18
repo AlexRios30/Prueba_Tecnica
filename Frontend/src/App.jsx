@@ -45,8 +45,22 @@ function App() {
     setShowModal(true);
   };
 
-  const handleDelete = (id) => {
-    console.log("Eliminar:", id);
+  const handleDelete = async (id) => {
+    const confirmDelete = window.confirm(
+      "¿Estás seguro de eliminar este libro?"
+    );
+
+    if (!confirmDelete) return;
+
+    try {
+      await api.delete(`/books/${id}`);
+
+      loadBooks();
+      loadStats();
+    } catch (error) {
+      console.error(error);
+      alert("No se pudo eliminar el libro.");
+    }
   };
 
   const handleSave = async (bookData) => {
