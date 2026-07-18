@@ -4,6 +4,7 @@ import StatsCards from "./components/StatsCards";
 import BookList from "./components/BookList";
 import BookForm from "./components/BookForm";
 import Swal from "sweetalert2";
+import ExportButtons from "./components/ExportButtons";
 
 function App() {
   const [books, setBooks] = useState([]);
@@ -150,7 +151,7 @@ const handleSave = async (bookData) => {
     Swal.fire({
       icon: "error",
       title: "Error",
-      text: "No fue posible guardar el libro.",
+      text: "No fue posible guardar el libro, ya que el estado no es válido.",
     });
 
   }
@@ -226,17 +227,21 @@ const handleSave = async (bookData) => {
           </select>
         </div>
 
-        <div className="col-md-2 d-grid">
+        <div className="d-grid gap-2">
+
           <button
             className="btn btn-primary"
             onClick={() => {
               setEditingBook(null);
               setShowModal(true);
             }}
-          >
-            + Agregar Libro
+        >
+              + Agregar Libro
           </button>
-        </div>
+
+    <ExportButtons books={books} />
+
+  </div>
       </div>
 
       <h2 className="mb-3">Listado de Libros</h2>
